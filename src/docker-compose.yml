@@ -68,14 +68,15 @@ services:
       FTLCONF_dns_upstreams: '172.18.0.5#5053' # Specifies your container address and port
       PIHOLE_DNS_LOG_TO_FILE: 'true' # Enables logging of DNS queries to a file
       BIND_IP: ${BIND_IP:-127.0.0.1}
+      BIND_PORT: ${BIND_PORT:-53}
     volumes:
       - './etc-pihole:/etc/pihole'
       - './etc-dnsmasq.d:/etc/dnsmasq.d'
       # after container start, run `docker compose exec pihole sh /usr/local/bin/configure-lists.sh`
       - './_pihole_initial_lists.sh:/usr/local/bin/configure-lists.sh:ro'
     ports:
-      - "${BIND_IP:-127.0.0.1}:53:53/tcp"
-      - "${BIND_IP:-127.0.0.1}:53:53/udp"
+      - "${BIND_IP:-127.0.0.1}:${BIND_PORT:-53}:53/tcp"
+      - "${BIND_IP:-127.0.0.1}:${BIND_PORT:-53}:53/udp"
       - "${BIND_IP:-127.0.0.1}:67:67/udp"
       - "${BIND_IP:-127.0.0.1}:123:123/udp"
       - "${HTTP_PREFIX:-127.0.0.1:}80:80/tcp"
