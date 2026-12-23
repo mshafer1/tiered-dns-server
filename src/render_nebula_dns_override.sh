@@ -1,8 +1,10 @@
 #!/bin/bash
 set -euo pipefail
 
+script_dir=$(dirname "$0")
+
 set -a
-source ${BASH_SOURCE%/*}/.env
+source "$script_dir/.env"
 set +a
 
 resolvers="${nebula_dns_resolvers:-127.0.0.11:53}"
