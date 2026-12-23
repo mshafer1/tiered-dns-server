@@ -91,6 +91,7 @@ export PIHOLE_WEBPASSWORD="..." # TODO: set this
 export SYNC_TO_FAIL_OVER_SERVER="" # hostname, IP, or full http(s) URL
 export SYNC_TO_FAIL_OVER_SERVER_PASS=""
 export PIHOLE_API_PASS=""
+export nebula_dns_resolvers="127.0.0.11:53" # comma-separated DNS resolver IPs
 export GIT_BRANCH="${git_branch:-main}"
 export TZ=UTC
 export WIREGUARD_PORT=... # TODO: pick a random port. Suggestion: python3 -c "import string, secrets; print(''.join(secrets.choice(string.digits) for _ in range(4)))"
@@ -190,6 +191,10 @@ When synchronization is enabled, set both API credentials:
 If the destination is configured but either password is missing, setup logs a warning and
 leaves the nebula-sync Compose profile disabled. The failover instance must be reachable
 from this Docker host and must accept Pi-hole API traffic.
+
+Set `nebula_dns_resolvers` when nebula-sync needs a resolver other than `127.0.0.11:53`.
+The value is a comma-separated list, for example `192.168.10.1,1.1.1.1`, and configures
+the container's Docker `dns` option.
 
 For a Pi-hole app password, enable `webserver.api.app_sudo` on the replica as described in
 the nebula-sync documentation, or use the regular web password instead.

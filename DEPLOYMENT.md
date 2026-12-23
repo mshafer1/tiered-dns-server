@@ -67,6 +67,7 @@ FQDN=primary.example.lan
 SYNC_TO_FAIL_OVER_SERVER=
 SYNC_TO_FAIL_OVER_SERVER_PASS=
 PIHOLE_API_PASS=
+nebula_dns_resolvers=127.0.0.11:53
 ```
 
 Protect and install:
@@ -107,6 +108,7 @@ FQDN=secondary.example.lan
 SYNC_TO_FAIL_OVER_SERVER=
 SYNC_TO_FAIL_OVER_SERVER_PASS=
 PIHOLE_API_PASS=
+nebula_dns_resolvers=127.0.0.11:53
 ```
 
 The secondary API must be reachable from the primary. The default Compose mapping exposes
@@ -241,6 +243,7 @@ Set or replace these lines:
 SYNC_TO_FAIL_OVER_SERVER=http://192.168.10.12:1080
 SYNC_TO_FAIL_OVER_SERVER_PASS='secondary-app-password'
 PIHOLE_API_PASS='primary-app-password'
+nebula_dns_resolvers=127.0.0.11:53
 COMPOSE_PROFILES=nebula-sync
 ```
 
@@ -248,6 +251,11 @@ Use the secondary's IP address and exposed host port. A bare IP is accepted and 
 to `http://` port 80. For HTTPS, provide the complete URL, for example
 `https://192.168.10.12`; the certificate must be valid for the IP or hostname. This stack
 does not currently enable nebula-sync's insecure TLS verification option.
+
+`nebula_dns_resolvers` sets the nebula-sync container's DNS resolver. The default is
+`127.0.0.11:53`. Supply a comma-separated list such as `192.168.10.1,1.1.1.1` to provide
+multiple reachable resolvers if the hostname in `SYNC_TO_FAIL_OVER_SERVER` does not
+resolve from the container.
 
 Keep secrets out of shell history, screenshots, tickets, and Git. `/opt/tiered-dns-server/.env`
 and `/opt/tiered-dns-server/src/.env` should both be owned by root and mode `600`.
@@ -274,6 +282,7 @@ envsubst \
   < templates/nebula-sync.env \
   > rendered_config/nebula-sync.env
 chmod 600 rendered_config/nebula-sync.env
+bash render_nebula_dns_override.sh
 
 docker compose pull nebula-sync
 docker compose up -d nebula-sync
@@ -282,7 +291,8 @@ docker compose up -d nebula-sync
 These commands modify the operational `src/.env`. If `setup.sh` is run again, it regenerates
 that file from the repository-root `.env`; add the same `SYNC_TO_FAIL_OVER_SERVER`,
 `SYNC_TO_FAIL_OVER_SERVER_PASS`, and `PIHOLE_API_PASS` values to the root `.env` before
-rerunning setup.
+rerunning setup. Preserve `nebula_dns_resolvers` there as well when a non-default resolver
+is required.
 
 ## 6. Verify synchronization
 
@@ -357,6 +367,7 @@ envsubst \
   < templates/nebula-sync.env \
   > rendered_config/nebula-sync.env
 chmod 600 rendered_config/nebula-sync.env
+  bash render_nebula_dns_override.sh
 docker compose up -d --force-recreate nebula-sync
 ```
 

@@ -89,12 +89,14 @@ FQDN=${FQDN:-router.lan}
 SYNC_TO_FAIL_OVER_SERVER=${SYNC_TO_FAIL_OVER_SERVER}
 SYNC_TO_FAIL_OVER_SERVER_PASS=${SYNC_TO_FAIL_OVER_SERVER_PASS}
 PIHOLE_API_PASS=${PIHOLE_API_PASS}
+nebula_dns_resolvers=${nebula_dns_resolvers:-127.0.0.11:53}
 COMPOSE_PROFILES=${COMPOSE_PROFILES}
 EOF
 mkdir -p rendered_config
 envsubst '${NEBULA_SYNC_PRIMARY_URL} ${PIHOLE_API_PASS} ${NEBULA_SYNC_REPLICA_URL} ${SYNC_TO_FAIL_OVER_SERVER_PASS}' \
     < templates/nebula-sync.env \
     > rendered_config/nebula-sync.env
+bash render_nebula_dns_override.sh
 docker compose pull
 (docker compose up -d || true)
 echo "got to line after docker compose up"
