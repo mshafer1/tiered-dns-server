@@ -1,6 +1,10 @@
 #!/bin/bash
 set -euo pipefail
 
+set -a
+source ${BASH_SOURCE%/*}/.env
+set +a
+
 resolvers="${nebula_dns_resolvers:-127.0.0.11:53}"
 if [[ "${resolvers}" == ,* ]] || [[ "${resolvers}" == *, ]] || [[ "${resolvers}" == *,,* ]]; then
     echo "nebula_dns_resolvers contains an empty resolver" >&2
