@@ -66,6 +66,7 @@ services:
       FTLCONF_webserver_api_password: '${PIHOLE_WEBPASSWORD:?PIHOLE_WEBPASSWORD is not set}' # required
       FTLCONF_dns_listeningMode: 'ALL' # Allows any reachable client to send queries
       FTLCONF_dns_upstreams: '172.18.0.5#5053' # Specifies your container address and port
+      FTLCONF_webserver_api_app_sudo: 'true'
       PIHOLE_DNS_LOG_TO_FILE: 'true' # Enables logging of DNS queries to a file
       BIND_IP: ${BIND_IP:-127.0.0.1}
       BIND_PORT: ${BIND_PORT:-53}
