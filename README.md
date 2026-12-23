@@ -44,9 +44,6 @@ compromised (sites did get through that shouldn't have).
 - dnscrypt-proxy (requirement from Pi-hole for DoH upstream)
 - Chosen upstream DNS server (this is left to the user)
 - Wireguard
-  - wg-easy (admin Web UI)
-- Cloudflare 0 Trust tunnel (in Docker)
-  used for secure access to management without opening ports
 - Automated backups of config using RSnapshot
 
 ## Why not (some favorite other project)?
@@ -56,14 +53,16 @@ I will spare you the details on many of the choices in this tech stack, but if y
 
 ## How is this tiered?
 
-If an account is made with the upstream DNS server, it can be configured to do filtering.
+If an account is made with the upstream DNS server, it can be configured to do filtering (or use a DNS server that offers filtering already).
 Running Pi-hole at this level allows for a second layer of shared filtering.
 Finally, the on-prem nodes are also able to filter their own lists (without forwarding).
 
-In this way, there are 3 tiers of configuration available.
-
+Ergo, there are 3 tiers of filtering in a standard deployment.
 
 ## Deploying
+
+For a two-host Pi-hole v6 primary/failover walkthrough, including app-password creation and
+nebula-sync activation, see [DEPLOYMENT.md](./DEPLOYMENT.md).
 
 Example stack script to deploy on Linode (NOTE: for convenience, some secrets are added to this script, do NOT make public)
 ```bash
@@ -82,12 +81,17 @@ exec > >(tee -i /var/log/stackscript_1.log)
 # ================================================================
 
 export hostname=dns_hub
-export fqdn=pihole.dns_hub.lan
+export FQDN=pihole.dns_hub.lan
 export ClientNames=comma,separate,list-of-names,to,generate-configs-for
 export BackupLocation=/mnt/tiered_dns_backup
 export restore_backup="${restore_backup:-}"
 export HTTP_PREFIX=""
 export PIHOLE_WEBPASSWORD="..." # TODO: set this
+# Optional: sync DNS configuration, records, and block lists to a failover instance
+export SYNC_TO_FAIL_OVER_SERVER="" # hostname, IP, or full http(s) URL
+export SYNC_TO_FAIL_OVER_SERVER_PASS=""
+export PIHOLE_API_PASS=""
+export nebula_dns_resolvers="127.0.0.11:53" # comma-separated DNS resolver IPs
 export GIT_BRANCH="${git_branch:-main}"
 export TZ=UTC
 export WIREGUARD_PORT=... # TODO: pick a random port. Suggestion: python3 -c "import string, secrets; print(''.join(secrets.choice(string.digits) for _ in range(4)))"
@@ -170,3 +174,27 @@ echo <ssinclude StackScriptID="2165897">
 
 figlet Success
 ```
+
+## Failover synchronization
+
+Set `SYNC_TO_FAIL_OVER_SERVER` to enable `lovelaze/nebula-sync:v0.11.3` as part of the
+Compose stack. A bare hostname or IP is treated as an `http://` URL; an `http://` or
+`https://` URL is used as provided. The stack selectively synchronizes DNS configuration
+and records, block lists, domain lists, and their group assignments every hour at minute 15.
+Other Pi-hole settings are excluded, and gravity is not run on the failover.
+
+When synchronization is enabled, set both API credentials:
+
+- `PIHOLE_API_PASS`: API/app password for this instance, the source of the sync
+- `SYNC_TO_FAIL_OVER_SERVER_PASS`: API/app password for the failover Pi-hole
+
+If the destination is configured but either password is missing, setup logs a warning and
+leaves the nebula-sync Compose profile disabled. The failover instance must be reachable
+from this Docker host and must accept Pi-hole API traffic.
+
+Set `nebula_dns_resolvers` when nebula-sync needs a resolver other than `127.0.0.11:53`.
+The value is a comma-separated list, for example `192.168.10.1,1.1.1.1`, and configures
+the container's Docker `dns` option.
+
+For a Pi-hole app password, enable `webserver.api.app_sudo` on the replica as described in
+the nebula-sync documentation, or use the regular web password instead.

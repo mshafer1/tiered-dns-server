@@ -1,3 +1,4 @@
 rendered_config/
+compose.override.yml
 etc-dnsmasq.d/
 etc-pihole/

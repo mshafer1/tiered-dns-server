@@ -7,7 +7,13 @@
 # <UDF name="HTTP_PREFIX" label="HTTP Prefix" default="" example="10" description="HTTP port prefix for the web server. (e.g., 10 for ports 1080 and 10443)" />
 # <UDF name="PIHOLE_WEBPASSWORD" label="Pi-hole Web Password" example="your-actually-long-password" description="Password for the Pi-hole web interface." />
 # <UDF name="UPSTREAM_DNS" label="Upstream DNS" default="cloudflare-family" example="cloudflare-family" description="Upstream DNS server for Pi-hole. Options: see dnscrypt-proxy list: https://github.com/DNSCrypt/dnscrypt-resolvers/blob/master/v3/public-resolvers.md" />
+# <UDF name="SYNC_TO_FAIL_OVER_SERVER" label="Failover Pi-hole host" default="" example="pihole-backup.example.com" description="Optional hostname, IP, or URL to receive this instance's Pi-hole configuration." />
+# <UDF name="SYNC_TO_FAIL_OVER_SERVER_PASS" label="Failover Pi-hole API password" default="" example="failover-app-password" description="API password for the failover Pi-hole. Required when SYNC_TO_FAIL_OVER_SERVER is set." />
+# <UDF name="PIHOLE_API_PASS" label="Local Pi-hole API password" default="" example="local-app-password" description="API password for this instance. Required when SYNC_TO_FAIL_OVER_SERVER is set." />
+# <UDF name="nebula_dns_resolvers" label="Nebula DNS resolvers" default="127.0.0.11:53" example="192.168.10.1,1.1.1.1" description="Comma-separated DNS resolver IPs used by the nebula-sync container." />
 # <UDF name="TZ" label="Timezone" default="UTC" example="America/New_York" description="Timezone for the server." />
+# <UDF name="TLS_RESETUP_FORCE" label="Force TLS Setup" default="" example="true" description="Force re-setup of TLS config and certificates." />
+# <UDF name="ACME_DNS_USE_MTLS" label="Use mTLS for acme-dns" default="true" example="true" description="Use mutual TLS for acme-dns authentication." />
 
 # Exit on error, and log output to /var/log/stackscript.log
 set -euo pipefail
@@ -33,8 +39,8 @@ apt-get install --no-install-recommends -y ${packages_to_install}
 # region setup networking
 hostnamectl set-hostname "$hostname"
 figlet "Welcome to $hostname !"
-fqdn="${fqdn:-$hostname}"
-echo "$server_public_ip $fqdn $hostname" >> /etc/hosts
+FQDN="${FQDN:-$hostname}"
+echo "$server_public_ip $FQDN $hostname" >> /etc/hosts
 # endregion
 
 # region generate SSH key
@@ -61,6 +67,10 @@ PIHOLE_WEBPASSWORD='${PIHOLE_WEBPASSWORD}'
 WIREGUARD_PORT=${WIREGUARD_PORT}
 HTTP_PREFIX=${HTTP_PREFIX}
 UPSTREAM_DNS=${UPSTREAM_DNS:-cloudflare-family}
+SYNC_TO_FAIL_OVER_SERVER=${SYNC_TO_FAIL_OVER_SERVER:-}
+SYNC_TO_FAIL_OVER_SERVER_PASS=${SYNC_TO_FAIL_OVER_SERVER_PASS:-}
+PIHOLE_API_PASS=${PIHOLE_API_PASS:-}
+nebula_dns_resolvers=${nebula_dns_resolvers:-127.0.0.11:53}
 TZ=${TZ:-UTC}
 EOF
 
